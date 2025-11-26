@@ -1,0 +1,1 @@
+ALTER TABLE "widgets" ALTER COLUMN "dashboard_id" SET DATA TYPE uuid;
