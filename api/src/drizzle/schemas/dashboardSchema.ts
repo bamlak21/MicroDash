@@ -9,7 +9,7 @@ import {
 import { users } from "./userSchema";
 
 export const dashboards = pgTable("dashboards", {
-  id: uuid("id").primaryKey().notNull(),
+  id: uuid("id").primaryKey().notNull().defaultRandom(),
   userId: uuid("user_id")
     .notNull()
     .references(() => users.id),
@@ -18,10 +18,8 @@ export const dashboards = pgTable("dashboards", {
     colorPalette?: string[];
     background?: string;
     gridStyle?: "tight" | "spacious" | "custom";
-    customTheme?: Record<string, any>;
   }>(),
   isPublic: boolean("is_public").default(false).notNull(),
-  shareSlug: varchar("share_slug", { length: 64 }).unique(),
 
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
