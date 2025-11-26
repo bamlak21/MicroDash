@@ -30,3 +30,22 @@ export const create = async (payload: DashboardType) => {
     throw error;
   }
 };
+
+export const update = async (id: string, payload: Partial<DashboardType>) => {
+  try {
+    const [updated] = await db.update(dashboards).set(payload).where(eq(dashboards.id, id)).returning();
+    return updated;
+  } catch (error) {
+    console.error("Failed to update dashboard: ", error);
+    throw error;
+  }
+};
+
+export const deleteDashboard = async (id: string) => {
+  try {
+    await db.delete(dashboards).where(eq(dashboards.id, id));
+  } catch (error) {
+    console.error("Failed to delete dashboard: ", error);
+    throw error;
+  }
+};

@@ -6,12 +6,18 @@ import { connectDB } from "./config/db";
 import { swaggerSpec } from "./config/swaggerConfig";
 import authRoutes from "./routes/auth.route";
 import dashboardRoute from "./routes/dashboard.route";
+import widgetRoute from "./routes/widget.route";
 
 // Initialize express app
 const app = express();
 
 // Middleware
-app.use(cors()); // Enable CORS
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  })
+); // Enable CORS
 app.use(express.json()); // Parse JSON requests
 
 // Connect to DB
@@ -20,6 +26,7 @@ connectDB();
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoute);
+app.use("/api/widget", widgetRoute);
 
 // Swagger UI
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));

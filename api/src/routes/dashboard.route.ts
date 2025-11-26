@@ -3,6 +3,8 @@ import { authMiddleWare } from "../middleware/auth.middleware";
 import {
   createDashboard,
   getDashboards,
+  updateDashboard,
+  deleteDashboardController,
 } from "../controllers/dashboard.controller";
 
 const router = Router();
@@ -183,5 +185,7 @@ router.get("/list", authMiddleWare, getDashboards);
  *                   example: Internal Server Error
  */
 router.post("/create", authMiddleWare, createDashboard);
+router.patch("/:id", authMiddleWare, updateDashboard);
+router.delete("/:id", authMiddleWare, deleteDashboardController);
 
 export default router;
