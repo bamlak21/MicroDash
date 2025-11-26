@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 import styled from "styled-components";
 import { Sidebar } from "./SideBar";
+import { Navbar } from "./NavBar";
 
 const Content = styled.div`
   margin-left: 250px; /* sidebar width */

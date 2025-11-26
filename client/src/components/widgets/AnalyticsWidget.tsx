@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import type { ThemeType } from "../../styles/themes";
+import { Eye, MousePointer, Users } from "lucide-react";
 
 const Container = styled.div<{ theme: ThemeType }>`
   display: flex;
@@ -15,29 +16,69 @@ const Title = styled.h3`
 const Stats = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 `;
 
 const Stat = styled.div`
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+`;
+
+const IconWrapper = styled.div<{ theme: ThemeType }>`
+  color: ${({ theme }) => theme.primary};
+`;
+
+const Input = styled.input<{ theme: ThemeType }>`
+  flex: 1;
+  padding: 4px 8px;
+  border: 1px solid ${({ theme }) => theme.border};
+  border-radius: 4px;
+  background: ${({ theme }) => theme.card};
+  color: ${({ theme }) => theme.text};
+  font-size: 14px;
 `;
 
 interface Props {
   data: { [key: string]: number };
+  onDataChange?: (data: { [key: string]: number }) => void;
 }
 
-export const AnalyticsWidget = ({ data }: Props) => {
+const iconMap: { [key: string]: React.ComponentType<any> } = {
+  views: Eye,
+  clicks: MousePointer,
+  users: Users,
+};
+
+export const AnalyticsWidget = ({ data, onDataChange }: Props) => {
+  const handleChange = (key: string, value: string) => {
+    if (onDataChange) {
+      onDataChange({ ...data, [key]: Number(value) || 0 });
+    }
+  };
+
   return (
     <Container>
       <Title>Analytics</Title>
       <Stats>
-        {Object.entries(data).map(([key, value]) => (
-          <Stat key={key}>
-            <span>{key}:</span>
-            <span>{value}</span>
-          </Stat>
-        ))}
+        {Object.entries(data).map(([key, value]) => {
+          const Icon = iconMap[key.toLowerCase()];
+          return (
+            <Stat key={key}>
+              {Icon && <IconWrapper><Icon size={16} /></IconWrapper>}
+              <span>{key.charAt(0).toUpperCase() + key.slice(1)}:</span>
+              {onDataChange ? (
+                <Input
+                  type="number"
+                  value={value}
+                  onChange={(e) => handleChange(key, e.target.value)}
+                />
+              ) : (
+                <span>{value}</span>
+              )}
+            </Stat>
+          );
+        })}
       </Stats>
     </Container>
   );

@@ -4,18 +4,23 @@ import type { ThemeType } from "../../styles/themes";
 import { useDashboard } from "../../hooks/useDashboards";
 import { useNavigate } from "react-router-dom";
 import { CreateDashboardModal } from "../modal/CreateDashboardModal";
+import { deleteDashboard } from "../../api/Dashboards";
+import { Trash2, Share, Folder } from "lucide-react";
 
 const Container = styled.div<{ theme: ThemeType }>`
   width: 250px;
   background: ${({ theme }) => theme.card};
   border-right: 1px solid ${({ theme }) => theme.border};
-  height: 100vh;
+  height: calc(100vh - 60px);
   padding: 20px;
   position: fixed;
+  top: 60px;
+  overflow-y: auto;
 
   h2 {
-    color: #4ea8fc;
-    font-size: 2rem;
+    color: ${({ theme }) => theme.primary};
+    font-size: 1.5rem;
+    margin-bottom: 20px;
   }
 `;
 
@@ -23,48 +28,91 @@ const Items = styled.div`
   margin-top: 10px;
 `;
 
-const Item = styled.div`
+const Item = styled.div<{ theme: ThemeType }>`
   margin-top: 10px;
-  /* margin-bottom: 16px; */
   cursor: pointer;
-  padding: 5px;
+  padding: 10px;
   border-radius: 8px;
+  color: ${({ theme }) => theme.text};
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
 
   &:hover {
-    background-color: #57aafc;
+    background-color: ${({ theme }) => theme.primary}20;
+    color: ${({ theme }) => theme.primary};
+  }
+`;
+
+const NameContainer = styled.div`
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+`;
+
+const ButtonsContainer = styled.div`
+  display: flex;
+  gap: 4px;
+`;
+
+const DeleteButton = styled.button<{ theme: ThemeType }>`
+  padding: 6px;
+  background: ${({ theme }) => theme.card};
+  color: ${({ theme }) => theme.danger};
+  border: 1px solid ${({ theme }) => theme.border};
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: ${({ theme }) => theme.danger};
     color: white;
   }
 `;
 
-const DashboardItem = styled.div`
+const ShareButton = styled.button<{ theme: ThemeType }>`
+  padding: 6px;
+  background: ${({ theme }) => theme.card};
+  color: ${({ theme }) => theme.success || "#10b981"};
+  border: 1px solid ${({ theme }) => theme.border};
+  border-radius: 4px;
+  cursor: pointer;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: ${({ theme }) => theme.success || "#10b981"};
+    color: white;
+  }
 `;
 
-const ShareButton = styled.button`
-  padding: 4px 8px;
-  background: #10b981;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 12px;
-`;
-
-const CreateButton = styled.button`
+const CreateButton = styled.button<{ theme: ThemeType }>`
   margin-top: 16px;
-  padding: 8px 12px;
-  background: #4f46e5;
+  padding: 10px 16px;
+  background: ${({ theme }) => theme.primary};
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
+  width: 100%;
+
+  &:hover {
+    opacity: 0.9;
+  }
 `;
 
 export const Sidebar = () => {
   const navigate = useNavigate();
-  const { dashboards, createNewDashboard, updateDashboardSettings } = useDashboard();
+  const { dashboards, createNewDashboard, updateDashboardSettings, loadDashboards } =
+    useDashboard();
   const [showModal, setShowModal] = useState(false);
 
   const handleCreate = async (name: string) => {
@@ -81,22 +129,44 @@ export const Sidebar = () => {
     alert("Link copied to clipboard!");
   };
 
+  const handleDelete = async (id: string) => {
+    if (confirm("Are you sure you want to delete this dashboard?")) {
+      try {
+        await deleteDashboard(id);
+        await loadDashboards(); // Refresh the list
+        alert("Dashboard deleted successfully");
+      } catch (error) {
+        console.error("Failed to delete dashboard:", error);
+        alert("Failed to delete dashboard");
+      }
+    }
+  };
+
   return (
     <Container>
-      <h2>MicroDash</h2>
       <Items>
-        <h4>Dashboards</h4>
+        <h4 style={{ color: "#666", marginBottom: "10px" }}>Dashboards</h4>
         {dashboards.map((dashboard) => {
           return (
-            <DashboardItem key={dashboard.id}>
-              <Item onClick={() => navigate(`/dashboard/${dashboard.id}`)}>
+            <Item key={dashboard.id} onClick={() => navigate(`/dashboard/${dashboard.id}`)}>
+              <NameContainer>
+                <Folder size={16} style={{ marginRight: '8px', flexShrink: 0 }} />
                 {dashboard.name}
-              </Item>
-              <ShareButton onClick={() => handleShare(dashboard)}>Share</ShareButton>
-            </DashboardItem>
+              </NameContainer>
+              <ButtonsContainer onClick={(e) => e.stopPropagation()}>
+                <ShareButton onClick={() => handleShare(dashboard)}>
+                  <Share size={12} />
+                </ShareButton>
+                <DeleteButton onClick={() => handleDelete(dashboard.id)}>
+                  <Trash2 size={12} />
+                </DeleteButton>
+              </ButtonsContainer>
+            </Item>
           );
         })}
-        <CreateButton onClick={() => setShowModal(true)}>Create Dashboard</CreateButton>
+        <CreateButton onClick={() => setShowModal(true)}>
+          Create Dashboard
+        </CreateButton>
       </Items>
       <CreateDashboardModal
         open={showModal}

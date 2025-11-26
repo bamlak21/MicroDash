@@ -5,11 +5,12 @@ import { listDashboards, createDashboard, updateDashboard } from "../api/Dashboa
 export const useDashboard = () => {
   const [dashboards, setDashboards] = useState<DashboardType[]>([]);
 
+  const loadDashboards = async () => {
+    const data = await listDashboards();
+    setDashboards(data);
+  };
+
   useEffect(() => {
-    const loadDashboards = async () => {
-      const data = await listDashboards();
-      setDashboards(data);
-    };
     loadDashboards();
   }, []);
 
@@ -29,5 +30,5 @@ export const useDashboard = () => {
     setDashboards(dashboards.map(d => d.id === id ? { ...d, ...updates } : d));
   };
 
-  return { dashboards, setDashboards, createNewDashboard, updateDashboardSettings };
+  return { dashboards, setDashboards, createNewDashboard, updateDashboardSettings, loadDashboards };
 };

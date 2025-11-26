@@ -13,13 +13,15 @@ const Title = styled.h3`
   margin: 0 0 16px 0;
 `;
 
-const TextArea = styled.textarea`
+const TextArea = styled.textarea<{ theme: ThemeType }>`
   flex: 1;
   padding: 8px;
-  border: 1px solid #ccc;
+  border: 1px solid ${({ theme }) => theme.border};
   border-radius: 4px;
   resize: none;
   font-family: inherit;
+  background: ${({ theme }) => theme.card};
+  color: ${({ theme }) => theme.text};
 `;
 
 interface Props {

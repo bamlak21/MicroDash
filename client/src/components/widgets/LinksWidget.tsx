@@ -1,6 +1,7 @@
 import { useState } from "react";
 import styled from "styled-components";
 import type { ThemeType } from "../../styles/themes";
+import { Trash2 } from "lucide-react";
 
 const Container = styled.div<{ theme: ThemeType }>`
   display: flex;
@@ -21,47 +22,62 @@ const LinkList = styled.ul`
 `;
 
 const LinkItem = styled.li`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 8px;
 `;
 
-const Link = styled.a`
-  color: #4f46e5;
+const Link = styled.a<{ theme: ThemeType }>`
+  color: ${({ theme }) => theme.primary};
   text-decoration: none;
   &:hover {
     text-decoration: underline;
   }
 `;
 
-const Button = styled.button`
+const Button = styled.button<{ theme: ThemeType }>`
   margin-left: 8px;
   padding: 4px 8px;
-  background: #dc2626;
+  background: ${({ theme }) => theme.danger || '#dc2626'};
   color: white;
   border: none;
   border-radius: 4px;
   cursor: pointer;
+
+  &:hover {
+    opacity: 0.8;
+  }
 `;
 
 const AddLink = styled.div`
   display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin-top: 16px;
 `;
 
-const Input = styled.input`
-  flex: 1;
+const Input = styled.input<{ theme: ThemeType }>`
+  width: 100%;
   padding: 8px;
-  border: 1px solid #ccc;
+  border: 1px solid ${({ theme }) => theme.border};
   border-radius: 4px;
+  background: ${({ theme }) => theme.card};
+  color: ${({ theme }) => theme.text};
 `;
 
-const AddButton = styled.button`
-  margin-left: 8px;
-  padding: 8px 12px;
-  background: #4f46e5;
+const AddButton = styled.button<{ theme: ThemeType }>`
+  width: 100%;
+  padding: 10px;
+  background: ${({ theme }) => theme.primary};
   color: white;
   border: none;
   border-radius: 4px;
   cursor: pointer;
+
+  &:hover {
+    opacity: 0.8;
+  }
 `;
 
 interface LinkData {
@@ -81,10 +97,14 @@ export const LinksWidget = ({ data, onDataChange }: Props) => {
 
   const addLink = () => {
     if (!newUrl.trim() || !newTitle.trim() || !onDataChange) return;
+    let url = newUrl.trim();
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      url = 'https://' + url;
+    }
     const link: LinkData = {
       id: Date.now().toString(),
-      url: newUrl,
-      title: newTitle,
+      url,
+      title: newTitle.trim(),
     };
     onDataChange([...data, link]);
     setNewUrl("");
@@ -106,7 +126,7 @@ export const LinksWidget = ({ data, onDataChange }: Props) => {
             <Link href={link.url} target="_blank" rel="noopener noreferrer">
               {link.title}
             </Link>
-            {onDataChange && <Button onClick={() => deleteLink(link.id)}>Delete</Button>}
+            {onDataChange && <Button onClick={() => deleteLink(link.id)}><Trash2 size={14} /></Button>}
           </LinkItem>
         ))}
       </LinkList>

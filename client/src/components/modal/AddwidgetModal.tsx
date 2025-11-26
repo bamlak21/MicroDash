@@ -16,7 +16,7 @@ const Backdrop = styled.div`
 
 const ModalCard = styled.div<{ theme: ThemeType }>`
   background: ${({ theme }) => theme.card};
-  color: white;
+  color: ${({ theme }) => theme.text};
   padding: 24px;
   width: 360px;
   border-radius: 12px;
@@ -25,6 +25,7 @@ const ModalCard = styled.div<{ theme: ThemeType }>`
 
 const Option = styled.div<{ theme: ThemeType }>`
   background: ${({ theme }) => theme.card};
+  color: ${({ theme }) => theme.text};
   border: 1px solid ${({ theme }) => theme.border};
   padding: 14px;
   border-radius: 8px;
@@ -32,9 +33,9 @@ const Option = styled.div<{ theme: ThemeType }>`
   cursor: pointer;
   transition: 0.2s;
 
-  /* &:hover {
-    background: ${({ theme }) => theme.hover};
-  } */
+  &:hover {
+    background: ${({ theme }) => theme.border}20;
+  }
 `;
 
 interface Props {
@@ -49,7 +50,7 @@ export const AddWidgetModal = ({ open, onClose, onAdd }: Props) => {
   return ReactDOM.createPortal(
     <Backdrop onClick={onClose}>
       <ModalCard onClick={(e) => e.stopPropagation()}>
-        <h3 style={{ marginBottom: 16 }}>Add Widget</h3>
+        <h3 style={{ marginBottom: 16, color: 'inherit' }}>Add Widget</h3>
 
         <Option onClick={() => onAdd("todo")}>📝 Todo List</Option>
         <Option onClick={() => onAdd("notes")}>🗒 Notes</Option>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import styled from "styled-components";
 import type { ThemeType } from "../../styles/themes";
+import { Check, X } from "lucide-react";
 
 const Container = styled.div<{ theme: ThemeType }>`
   display: flex;
@@ -47,14 +48,18 @@ const Input = styled.input`
   border-radius: 4px;
 `;
 
-const Button = styled.button`
+const Button = styled.button<{ theme: ThemeType }>`
   margin-left: 8px;
   padding: 8px 12px;
-  background: #4f46e5;
+  background: ${({ theme }) => theme.primary};
   color: white;
   border: none;
   border-radius: 4px;
   cursor: pointer;
+
+  &:hover {
+    opacity: 0.8;
+  }
 `;
 
 interface Todo {
@@ -109,7 +114,7 @@ export const TodoWidget = ({ data, onDataChange }: Props) => {
               disabled={!onDataChange}
             />
             <TodoText completed={todo.completed}>{todo.text}</TodoText>
-            {onDataChange && <Button onClick={() => deleteTodo(todo.id)}>Delete</Button>}
+            {onDataChange && <Button onClick={() => deleteTodo(todo.id)}><X size={16} /></Button>}
           </TodoItem>
         ))}
       </TodoList>

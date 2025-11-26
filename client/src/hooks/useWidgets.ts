@@ -7,8 +7,13 @@ export const useWidgets = (id: string) => {
 
   useEffect(() => {
     const loadWidgets = async () => {
-      const data = await fetchWidgets(id);
-      setWidgets(data);
+      try {
+        const data = await fetchWidgets(id);
+        setWidgets(data);
+      } catch (error) {
+        console.error("Failed to load widgets:", error);
+        setWidgets([]);
+      }
     };
     loadWidgets();
   }, [id]);

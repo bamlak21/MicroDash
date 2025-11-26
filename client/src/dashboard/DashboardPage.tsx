@@ -9,12 +9,31 @@ import { useParams } from "react-router-dom";
 import { useState } from "react";
 import type { Widget, WidgetType } from "../types/widgets";
 import { AddWidgetModal } from "../components/modal/AddwidgetModal";
-import { updateWidget, createWidget } from "../api/Widgets";
+import { updateWidget, createWidget, deleteWidget } from "../api/Widgets";
+import type { ThemeType } from "../styles/themes";
 
 const Canvas = styled.div`
   position: relative;
   width: 100%;
   height: calc(100vh - 60px);
+`;
+
+const AddButton = styled.button<{ theme: ThemeType }>`
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  padding: 12px 20px;
+  background: ${({ theme }) => theme.primary};
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  z-index: 1000;
+  font-weight: bold;
+
+  &:hover {
+    opacity: 0.9;
+  }
 `;
 
 type Props = {
@@ -42,6 +61,7 @@ export const DashboardPage = ({ isViewer = false }: Props) => {
   };
 
   const handleResizeStop = async (id: string, width: number, height: number) => {
+    if (!id) return;
     const updatedWidget = widgets.find((w) => w.id === id);
     if (!updatedWidget) return;
     const newWidget = { ...updatedWidget, size: { width, height } };
@@ -70,11 +90,19 @@ export const DashboardPage = ({ isViewer = false }: Props) => {
   };
 
   const handleAddWidget = async (type: WidgetType) => {
+    let defaultData: any = {};
+    if (type === "todo" || type === "links") {
+      defaultData = [];
+    } else if (type === "notes") {
+      defaultData = "";
+    } else if (type === "analytics") {
+      defaultData = { views: 0, clicks: 0, users: 0 };
+    }
     const newWidget = {
       type,
       position: { x: 50, y: 50 },
       size: { width: 300, height: 200 },
-      data: {},
+      data: defaultData,
     };
 
     try {
@@ -86,25 +114,21 @@ export const DashboardPage = ({ isViewer = false }: Props) => {
     setShowModal(false);
   };
 
+  const handleDeleteWidget = async (widgetId: string) => {
+    setWidgets(prev => prev.filter(w => w.id !== widgetId));
+    try {
+      await deleteWidget(id!, widgetId);
+    } catch (error) {
+      console.error("Failed to delete widget:", error);
+    }
+  };
+
   return (
     <>
       {!isViewer && (
-        <button
-          onClick={() => setShowModal(true)}
-          style={{
-            position: "fixed",
-            bottom: 30,
-            right: 30,
-            padding: "12px 20px",
-            background: "#4f46e5",
-            color: "white",
-            borderRadius: "10px",
-            cursor: "pointer",
-            zIndex: 1000,
-          }}
-        >
+        <AddButton onClick={() => setShowModal(true)}>
           + Add Widget
-        </button>
+        </AddButton>
       )}
       {!isViewer && (
         <AddWidgetModal
@@ -114,37 +138,41 @@ export const DashboardPage = ({ isViewer = false }: Props) => {
         />
       )}
       <Canvas>
-        {widgets.map((w) => (
+        {widgets.filter(w => w.id).map((w) => (
           <WidgetContainer
             key={w.id}
-            id={w.id || ""}
+            id={w.id}
             x={w.position.x}
             y={w.position.y}
             width={w.size.width}
             height={w.size.height}
             onDragStop={isViewer ? undefined : handleDragStop}
             onResizeStop={isViewer ? undefined : handleResizeStop}
+            onDelete={isViewer ? undefined : handleDeleteWidget}
           >
             {w.type === "todo" && (
               <TodoWidget
-                data={w.data || []}
-                onDataChange={isViewer ? undefined : (data) => handleDataChange(w.id!, data)}
+                data={Array.isArray(w.data) ? w.data : []}
+                onDataChange={isViewer ? undefined : (data) => handleDataChange(w.id, data)}
               />
             )}
             {w.type === "notes" && (
               <NotesWidget
-                data={w.data || ""}
-                onDataChange={isViewer ? undefined : (data) => handleDataChange(w.id!, data)}
+                data={typeof w.data === 'string' ? w.data : ""}
+                onDataChange={isViewer ? undefined : (data) => handleDataChange(w.id, data)}
               />
             )}
             {w.type === "links" && (
               <LinksWidget
-                data={w.data || []}
-                onDataChange={isViewer ? undefined : (data) => handleDataChange(w.id!, data)}
+                data={Array.isArray(w.data) ? w.data : []}
+                onDataChange={isViewer ? undefined : (data) => handleDataChange(w.id, data)}
               />
             )}
             {w.type === "analytics" && (
-              <AnalyticsWidget data={w.data || {}} />
+              <AnalyticsWidget
+                data={typeof w.data === 'object' && w.data !== null ? w.data : {}}
+                onDataChange={isViewer ? undefined : (data) => handleDataChange(w.id, data)}
+              />
             )}
           </WidgetContainer>
         ))}
