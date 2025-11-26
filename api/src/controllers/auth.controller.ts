@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { createUser, loginUser } from "../services/user.service";
+import { createUser, loginUser } from "../services/auth.service";
 import { generateToken } from "../utils/jwtUtils";
 
 export const register = async (
@@ -27,10 +27,7 @@ export const register = async (
   }
 };
 
-export const login = async (
-  req: Request,
-  res: Response
-): Promise<Response> => {
+export const login = async (req: Request, res: Response): Promise<Response> => {
   const { email, password } = req.body;
 
   if (!email || !password) {
@@ -53,7 +50,7 @@ export const login = async (
     return res.status(200).json({
       message: "User logged in successfully",
       user,
-      token
+      token,
     });
   } catch (error) {
     console.error("Login failed: ", error);
