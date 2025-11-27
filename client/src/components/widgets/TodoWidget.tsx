@@ -1,7 +1,7 @@
 import { useState } from "react";
 import styled from "styled-components";
 import type { ThemeType } from "../../styles/themes";
-import { Check, X } from "lucide-react";
+import { X } from "lucide-react";
 
 const Container = styled.div<{ theme: ThemeType }>`
   display: flex;

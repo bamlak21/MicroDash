@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "../config/db";
 import { dashboards } from "../drizzle/schemas/dashboardSchema";
+import { widgets } from "../drizzle/schemas/widgetSchema";
 import { DashboardType } from "../types/dashboard";
 
 export const list = async (id: string) => {
@@ -43,6 +44,9 @@ export const update = async (id: string, payload: Partial<DashboardType>) => {
 
 export const deleteDashboard = async (id: string) => {
   try {
+    // First delete all widgets associated with the dashboard
+    await db.delete(widgets).where(eq(widgets.dashboardId, id));
+    // Then delete the dashboard
     await db.delete(dashboards).where(eq(dashboards.id, id));
   } catch (error) {
     console.error("Failed to delete dashboard: ", error);

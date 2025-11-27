@@ -16,12 +16,13 @@ export const useDashboard = () => {
 
   const createNewDashboard = async (name: string) => {
     const newDashboard: DashboardType = {
-      userId: "user", // placeholder
+      userId: "", // placeholder, backend will set correct userId
       name,
       themeSettings: {},
     };
     const created = await createDashboard(newDashboard);
     setDashboards([...dashboards, created]);
+    await loadDashboards(); // Ensure the list is refreshed
     return created;
   };
 

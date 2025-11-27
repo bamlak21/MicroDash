@@ -7,7 +7,7 @@ import { AnalyticsWidget } from "../components/widgets/AnalyticsWidget";
 import { useWidgets } from "../hooks/useWidgets";
 import { useParams } from "react-router-dom";
 import { useState } from "react";
-import type { Widget, WidgetType } from "../types/widgets";
+import type { WidgetType } from "../types/widgets";
 import { AddWidgetModal } from "../components/modal/AddwidgetModal";
 import { updateWidget, createWidget, deleteWidget } from "../api/Widgets";
 import type { ThemeType } from "../styles/themes";
@@ -140,8 +140,8 @@ export const DashboardPage = ({ isViewer = false }: Props) => {
       <Canvas>
         {widgets.filter(w => w.id).map((w) => (
           <WidgetContainer
-            key={w.id}
-            id={w.id}
+            key={w.id!}
+            id={w.id!}
             x={w.position.x}
             y={w.position.y}
             width={w.size.width}
@@ -153,25 +153,25 @@ export const DashboardPage = ({ isViewer = false }: Props) => {
             {w.type === "todo" && (
               <TodoWidget
                 data={Array.isArray(w.data) ? w.data : []}
-                onDataChange={isViewer ? undefined : (data) => handleDataChange(w.id, data)}
+                onDataChange={isViewer ? undefined : (data) => handleDataChange(w.id!, data)}
               />
             )}
             {w.type === "notes" && (
               <NotesWidget
                 data={typeof w.data === 'string' ? w.data : ""}
-                onDataChange={isViewer ? undefined : (data) => handleDataChange(w.id, data)}
+                onDataChange={isViewer ? undefined : (data) => handleDataChange(w.id!, data)}
               />
             )}
             {w.type === "links" && (
               <LinksWidget
                 data={Array.isArray(w.data) ? w.data : []}
-                onDataChange={isViewer ? undefined : (data) => handleDataChange(w.id, data)}
+                onDataChange={isViewer ? undefined : (data) => handleDataChange(w.id!, data)}
               />
             )}
             {w.type === "analytics" && (
               <AnalyticsWidget
                 data={typeof w.data === 'object' && w.data !== null ? w.data : {}}
-                onDataChange={isViewer ? undefined : (data) => handleDataChange(w.id, data)}
+                onDataChange={isViewer ? undefined : (data) => handleDataChange(w.id!, data)}
               />
             )}
           </WidgetContainer>

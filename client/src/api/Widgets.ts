@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { Widget, WidgetType } from "../types/widgets";
+import type { Widget } from "../types/widgets";
 const url =
   import.meta.env.VITE_BASE_URL ||
   (() => {

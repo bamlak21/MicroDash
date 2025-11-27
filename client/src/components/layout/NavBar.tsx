@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import styled from "styled-components";
 import type { ThemeType } from "../../styles/themes";
 import { Sun, Moon, Palette, LogOut } from "lucide-react";

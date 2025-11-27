@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import styled from "styled-components";
 import type { ThemeType } from "../../styles/themes";
 import ReactDOM from "react-dom";
@@ -66,7 +66,7 @@ export const ThemeCustomizerModal = ({ open, onClose, currentTheme, onApplyTheme
   const [border, setBorder] = useState(currentTheme.border);
 
   const handleApply = () => {
-    onApplyTheme({ background, card, text, border });
+    onApplyTheme({ background, card, text, border, primary: currentTheme.primary, danger: currentTheme.danger, success: currentTheme.success });
     onClose();
   };
 

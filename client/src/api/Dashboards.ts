@@ -43,7 +43,7 @@ export const createDashboard = async (payload: DashboardType) => {
 export const updateDashboard = async (id: string, payload: Partial<DashboardType>) => {
   const token = localStorage.getItem("token");
 
-  const res = await api.patch(`/api/dashboard/${id}`, payload, {
+  const res = await api.patch(`/dashboard/${id}`, payload, {
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -55,7 +55,7 @@ export const updateDashboard = async (id: string, payload: Partial<DashboardType
 export const deleteDashboard = async (id: string) => {
   const token = localStorage.getItem("token");
 
-  const res = await api.delete(`/api/dashboard/${id}`, {
+  const res = await api.delete(`/dashboard/${id}`, {
     headers: {
       Authorization: `Bearer ${token}`,
     },

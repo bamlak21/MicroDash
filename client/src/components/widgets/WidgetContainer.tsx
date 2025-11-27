@@ -64,8 +64,8 @@ export const WidgetContainer = ({
     <Rnd
       defaultSize={{ width, height }}
       position={{ x, y }}
-      onDragStop={(e, d) => onDragStop?.(id, d.x, d.y)}
-      onResizeStop={(e, direction, ref, delta, position) => {
+      onDragStop={(_e, d) => onDragStop?.(id, d.x, d.y)}
+      onResizeStop={(_e, _direction, ref, _delta, position) => {
         setTimeout(() => onResizeStop?.(id, ref.offsetWidth, ref.offsetHeight), 0);
         onDragStop?.(id, position.x, position.y); // update position after resize
       }}

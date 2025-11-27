@@ -130,6 +130,7 @@ export const Sidebar = () => {
   };
 
   const handleDelete = async (id: string) => {
+    if (!id) return;
     if (confirm("Are you sure you want to delete this dashboard?")) {
       try {
         await deleteDashboard(id);
@@ -157,9 +158,9 @@ export const Sidebar = () => {
                 <ShareButton onClick={() => handleShare(dashboard)}>
                   <Share size={12} />
                 </ShareButton>
-                <DeleteButton onClick={() => handleDelete(dashboard.id)}>
-                  <Trash2 size={12} />
-                </DeleteButton>
+                 <DeleteButton onClick={() => dashboard.id && handleDelete(dashboard.id)}>
+                   <Trash2 size={12} />
+                 </DeleteButton>
               </ButtonsContainer>
             </Item>
           );

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import styled from "styled-components";
 import type { ThemeType } from "../styles/themes";
 import { login, register } from "../api/Auth";

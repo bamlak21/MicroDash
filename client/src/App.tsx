@@ -14,8 +14,7 @@ function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) {
+    if (localStorage.getItem("token")) {
       setIsAuthenticated(true);
     }
   }, []);
@@ -28,7 +27,7 @@ function App() {
     setCurrentTheme(theme);
   };
 
-  const handleLogin = (token: string) => {
+  const handleLogin = (_token: string) => {
     setIsAuthenticated(true);
   };
 
@@ -47,7 +46,7 @@ function App() {
             path="/login"
             element={
               isAuthenticated ? (
-                <Navigate to="/dashboard/1" replace />
+                <Navigate to="/" replace />
               ) : (
                 <LoginPage onLogin={handleLogin} />
               )
@@ -87,7 +86,12 @@ function App() {
             path="/"
             element={
               isAuthenticated ? (
-                <Layout>
+                <Layout
+                  darkMode={currentTheme === darkTheme}
+                  setDarkMode={toggleDarkMode}
+                  onCustomizeTheme={() => setShowThemeModal(true)}
+                  onLogout={handleLogout}
+                >
                   <div style={{ padding: "20px", color: "white" }}>
                     Welcome to MicroDash! Select a dashboard from the sidebar or create a new one.
                   </div>
